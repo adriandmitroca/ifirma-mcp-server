@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { IfirmaClient } from "../client/api.js";
@@ -21,6 +22,18 @@ const SEND_TYPE_MAP: Record<string, string> = {
 	eu_service: "fakturaeksportuslugue",
 	waluta: "fakturawaluta",
 };
+
+export const INVOICE_PATH_MAP = {
+	prz_faktura_kraj: "fakturakraj",
+	prz_faktura_wysylka: "fakturawysylka",
+	prz_faktura_paragon: "fakturaparagon",
+	prz_faktura_wys_ter_kraj: "fakturawaluta",
+	prz_faktura_szczeg_obow: "fakturaszczegolnyobowiazek",
+	prz_dostawa_ue_towarow: "fakturawdt",
+	prz_eksport_towarow: "fakturaeksporttowarow",
+	prz_eksport_dost_uslug_ue: "fakturaeksportuslugue",
+	prz_eksport_dost_uslug_nie_ue: "fakturaeksportuslug",
+} as const;
 
 export function buildInvoiceItem(item: {
 	name: string;
@@ -248,6 +261,39 @@ export function registerInvoiceTools(server: McpServer, client: IfirmaClient) {
 					keyName: "faktura",
 					params,
 				});
+			}),
+	);
+
+	server.tool(
+		"download_invoice",
+		"Download an issued invoice as PDF to a local file. Take invoiceId (FakturaId) and invoiceType (Rodzaj) from list_invoices. Never overwrites an existing file.",
+		{
+			invoiceId: z
+				.number()
+				.int()
+				.positive()
+				.describe("FakturaId from list_invoices"),
+			invoiceType: z
+				.enum(
+					Object.keys(INVOICE_PATH_MAP) as [
+						keyof typeof INVOICE_PATH_MAP,
+						...(keyof typeof INVOICE_PATH_MAP)[],
+					],
+				)
+				.describe("Rodzaj from list_invoices"),
+			outputPath: z
+				.string()
+				.regex(/^\/.*\.pdf$/i, "Must be an absolute path ending with .pdf")
+				.describe("Absolute path of the PDF file to create"),
+		},
+		(input) =>
+			wrapToolHandler(async () => {
+				const content = await client.requestPdf(
+					`${INVOICE_PATH_MAP[input.invoiceType]}/${input.invoiceId}.pdf`,
+					"faktura",
+				);
+				await writeFile(input.outputPath, content, { flag: "wx" });
+				return { path: input.outputPath, bytes: content.length };
 			}),
 	);
 

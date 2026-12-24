@@ -72,6 +72,7 @@ Run via `npx -y ifirma-mcp-server` with the environment variables below.
 | Tool | Description |
 |---|---|
 | `list_invoices` | List issued invoices with filters |
+| `download_invoice` | Download an issued invoice as PDF |
 | `create_domestic_invoice` | Domestic VAT invoice |
 | `create_domestic_invoice_non_vat` | Domestic invoice for non-VAT payers |
 | `create_proforma` | Proforma invoice |
