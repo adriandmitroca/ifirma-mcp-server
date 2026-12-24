@@ -82,11 +82,10 @@ They do NOT use line items (Pozycje). Sales invoices use Pozycje, expenses use f
 export function createServer(config: Config) {
 	const client = new IfirmaClient(config);
 
-	const server = new McpServer({
-		name: "ifirma-mcp-server",
-		version: "0.1.0",
-		instructions: SERVER_INSTRUCTIONS,
-	});
+	const server = new McpServer(
+		{ name: "ifirma-mcp-server", version: "0.1.0" },
+		{ instructions: SERVER_INSTRUCTIONS },
+	);
 
 	if (config.keys.faktura) {
 		registerInvoiceTools(server, client);
