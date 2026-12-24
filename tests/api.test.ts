@@ -127,4 +127,31 @@ describe("IfirmaClient", () => {
 
 		process.env.IFIRMA_DRY_RUN = undefined;
 	});
+
+	it("downloads a PDF", async () => {
+		const mockFetch = vi.fn().mockResolvedValue(new Response("%PDF-1.4"));
+		vi.stubGlobal("fetch", mockFetch);
+
+		const content = await new IfirmaClient(config).requestPdf(
+			"fakturakraj/1.pdf",
+			"faktura",
+		);
+
+		expect(content.toString()).toBe("%PDF-1.4");
+		expect(mockFetch.mock.calls[0][0]).toBe(
+			"https://www.ifirma.pl/iapi/fakturakraj/1.pdf",
+		);
+		expect(mockFetch.mock.calls[0][1].headers.Accept).toBe("application/pdf");
+	});
+
+	it("rejects a JSON error returned with status 200", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn().mockResolvedValue(new Response('{"response":{"Kod":500}}')),
+		);
+
+		await expect(
+			new IfirmaClient(config).requestPdf("fakturakraj/1.pdf", "faktura"),
+		).rejects.toThrow(IfirmaApiError);
+	});
 });

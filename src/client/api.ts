@@ -17,6 +17,24 @@ export class IfirmaClient {
 		this.dryRun = process.env.IFIRMA_DRY_RUN === "true";
 	}
 
+	async requestPdf(path: string, keyName: KeyName): Promise<Buffer> {
+		const url = `${BASE_URL}/${path}`;
+		const response = await fetch(url, {
+			headers: {
+				Authentication: computeAuthHeader(this.config, keyName, url, ""),
+				"Content-Type": "application/pdf; charset=utf-8",
+				Accept: "application/pdf",
+			},
+		});
+
+		const content = Buffer.from(await response.arrayBuffer());
+		if (!response.ok || content.subarray(0, 4).toString() !== "%PDF") {
+			throw new IfirmaApiError(response.status, content.toString(), path);
+		}
+
+		return content;
+	}
+
 	async request<T>(options: ApiRequestOptions): Promise<T> {
 		const url = new URL(`${BASE_URL}/${options.path}`);
 		if (options.params) {
