@@ -1,3 +1,16 @@
+# [1.1.0](https://github.com/adriandmitroca/ifirma-mcp-server/compare/v1.0.0...v1.1.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* send server instructions to MCP clients ([0f45c9c](https://github.com/adriandmitroca/ifirma-mcp-server/commit/0f45c9c149d58ad5e6b0be090a045b2897bf4e32))
+* submit non-domestic invoices to KSeF through their own endpoint ([967663c](https://github.com/adriandmitroca/ifirma-mcp-server/commit/967663ccb7e4df51464530fbfad14b49535882c6))
+
+
+### Features
+
+* add download_invoice tool ([0284ddb](https://github.com/adriandmitroca/ifirma-mcp-server/commit/0284ddbf18e43461fc692dab0889917cbcf0aa08))
+
 # 1.0.0 (2026-03-11)
 
 
